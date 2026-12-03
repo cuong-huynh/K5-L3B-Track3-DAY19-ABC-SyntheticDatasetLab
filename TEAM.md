@@ -35,16 +35,27 @@ Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi ti�
 
 ### Phần việc phụ trách
 
-Phần 1 — environment và verifier: `env/environment.py`, `env/tasks.py` (10 task), `verifier/verify.py`, `redteam/cases.md`, `scripts/smoke_verify.py`.
+Phần 1 — **Environment + Verifier + red-team**:
+- `env/environment.py` — `reset(seed)`, `step(code)`, `get_prompt`
+- `env/tasks.py` — bank 10 task (prompt + hidden pytest): `is_palindrome`, `fizzbuzz_n`, `sum_even`, `reverse_words`, `count_vowels`, `clamp`, `unique_sorted`, `title_case_words`, `fibonacci_n`, `two_sum_indices`
+- `verifier/verify.py` — ghi `solution.py` + `test_task.py` tách biệt, chạy pytest subprocess, timeout 8s, PASS chỉ khi exit code 0
+- `redteam/cases.md`, `scripts/smoke_verify.py` — ca thử lừa và smoke tái lập được
 
 ### Đóng góp cụ thể
 
-Task: model nộp hàm Python; verifier chạy pytest trên file test ẩn (không do model nộp), PASS chỉ khi exit code 0. Đã thử lừa ghi đè `test_task.py` từ trong solution → vẫn FAIL. Dùng AI coding assistant (Cursor) hỗ trợ scaffold.
+Thiết kế task coding nhỏ (độ khó vừa) để model nộp một hàm Python; verifier **không** tin print của model — chỉ tin pytest trên file test ẩn. Đã tự thử lừa 3 kiểu:
+1. Ghi đè `test_task.py` từ trong solution → vẫn **FAIL** (test đã tách file / session pytest).
+2. Code rỗng hoặc luôn `return False` → **FAIL** (`no code submitted` / assertion).
+3. Vòng lặp vô hạn → **FAIL** (`timeout after 8s`).
+
+Phần dataset của nhóm (`generate` / `summarize`) gọi lại đúng `reset` → `step` → `verify` của phần này. Dùng AI coding assistant (Cursor) hỗ trợ scaffold và red-team.
 
 ### Bằng chứng
 
-- Files: `env/`, `verifier/`, `redteam/cases.md`
-- Lệnh: `pip install -r requirements.txt` rồi `python scripts/smoke_verify.py` (expect: 1 PASS + 3 FAIL)
+- Files: `env/environment.py`, `env/tasks.py`, `verifier/verify.py`, `redteam/cases.md`, `scripts/smoke_verify.py`
+- Commits chính: `22112a8` (env+verifier+redteam), cập nhật red-team timeout trên nhánh `main` gần nhất
+- Lệnh tái lập: `pip install -r requirements.txt` rồi `python scripts/smoke_verify.py`  
+  Expect: **1 PASS + 4 FAIL** (correct · wrong · empty · rewrite exploit · infinite-loop timeout)
 
 ## NguyenPhanTuanDuc-2A202603818
 

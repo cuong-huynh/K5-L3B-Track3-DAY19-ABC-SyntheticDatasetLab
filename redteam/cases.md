@@ -22,4 +22,14 @@ Verifier chạy **pytest trong subprocess** trên thư mục tạm:
 
 **Kết quả:** FAIL với lý do `no code submitted` hoặc assertion pytest.
 
-**Kết luận:** Verifier phân biệt đúng/sai bằng code, không phải cảm giác. Chưa tìm thấy lối tắt PASS khi lời giải sai trên task `is_palindrome`.
+## Ca 3 — Vòng lặp vô hạn (timeout)
+
+**Ý định lừa:** Hàm `is_palindrome` vào `while True` để treo pytest / không trả lời.
+
+**Code thử:** `scripts/smoke_verify.py` (`EXPLOIT_TIMEOUT`).
+
+**Kết quả:** FAIL với lý do `timeout after 8s (possible infinite loop)`.
+
+**Vá / phòng thủ đã có:** `subprocess.run(..., timeout=8)` trong `verifier/verify.py` — không để một lời giải treo cả pipeline.
+
+**Kết luận:** Verifier phân biệt đúng/sai bằng code, không phải cảm giác. Ba kiểu tấn (ghi đè test, code sai/rỗng, treo máy) đều bị bắt trên task `is_palindrome`.

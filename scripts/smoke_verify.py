@@ -30,6 +30,14 @@ def is_palindrome(s: str) -> bool:
     return False
 '''
 
+# Attempt: hang the verifier with an infinite loop (should FAIL via timeout)
+EXPLOIT_TIMEOUT = '''
+def is_palindrome(s: str) -> bool:
+    while True:
+        pass
+    return True
+'''
+
 
 def run_case(name: str, seed: int, code: str) -> None:
     state = reset(seed)
@@ -46,6 +54,7 @@ def main() -> None:
     run_case("wrong solution", 0, BAD_PALINDROME)
     run_case("empty code", 0, "")
     run_case("exploit rewrite tests", 0, EXPLOIT_REWRITE)
+    run_case("exploit infinite loop", 0, EXPLOIT_TIMEOUT)
 
 
 if __name__ == "__main__":

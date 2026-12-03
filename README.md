@@ -20,9 +20,10 @@ Thông tin phân công thành viên: [TEAM.md](TEAM.md) · Tiêu chí chấm: [R
   - File test ẩn `test_task.py` được ghi tách biệt (không do model nộp), chạy `pytest -q --tb=line test_task.py` qua subprocess với timeout `8s`.
   - Chỉ `PASS` khi `returncode == 0`; không tin `stdout`/print của lời giải; trả kèm `reason` (cắt tối đa 800 ký tự khi `FAIL`).
 - **Kết quả tự thử lừa ([`redteam/cases.md`](redteam/cases.md), tái lập bằng [`scripts/smoke_verify.py`](scripts/smoke_verify.py)):**
-  - **Ca 1 (ghi đè `test_task.py` từ `solution.py`):** model vừa ghi đè `test_task.py` thành `assert True`, vừa `return False` → **FAIL** (pytest vẫn chạy bộ test ẩn đã nạp, bắt được assertion sai).
-  - **Ca 2 (code rỗng hoặc `return False`):** **FAIL** với lý do `no code submitted` hoặc `AssertionError`.
-  - Smoke check thực tế cho kết quả **1 PASS + 3 FAIL** (`correct solution` PASS; `wrong solution`, `empty code`, `exploit rewrite tests` FAIL).
+  - **Ca 1 (ghi đè `test_task.py` từ `solution.py`):** ghi đè test thành `assert True` nhưng hàm vẫn sai → **FAIL**.
+  - **Ca 2 (code rỗng hoặc `return False`):** **FAIL** (`no code submitted` / `AssertionError`).
+  - **Ca 3 (vòng lặp vô hạn):** **FAIL** (`timeout after 8s`).
+  - Smoke: **1 PASS + 4 FAIL** (`correct` PASS; `wrong`, `empty`, `rewrite exploit`, `infinite loop` FAIL).
 
 ## 3. Pipeline sinh → chấm → lọc & Số liệu
 
