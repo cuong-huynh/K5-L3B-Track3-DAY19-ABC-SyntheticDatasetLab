@@ -53,7 +53,7 @@ Phần dataset của nhóm (`generate` / `summarize`) gọi lại đúng `reset`
 ### Bằng chứng
 
 - Files: `env/environment.py`, `env/tasks.py`, `verifier/verify.py`, `redteam/cases.md`, `scripts/smoke_verify.py`
-- Commits chính: `22112a8` (env+verifier+redteam), cập nhật red-team timeout trên nhánh `main` gần nhất
+- Commits chính: `22112a8` (env+verifier+redteam), `0a8df47` (mở rộng mục cá nhân + ca timeout)
 - Lệnh tái lập: `pip install -r requirements.txt` rồi `python scripts/smoke_verify.py`  
   Expect: **1 PASS + 4 FAIL** (correct · wrong · empty · rewrite exploit · infinite-loop timeout)
 
