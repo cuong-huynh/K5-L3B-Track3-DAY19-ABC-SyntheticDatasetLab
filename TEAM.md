@@ -50,12 +50,14 @@ Task: model nộp hàm Python; verifier chạy pytest trên file test ẩn (khô
 
 ### Phần việc phụ trách
 
-Phần 2 — sinh, chấm, lọc dataset và README một trang. File cụ thể sẽ cập nhật khi có code.
+Phần 2 — sinh, chấm, lọc dataset và README một trang: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `dataset/` (sẽ tạo sau khi chạy API thật), và `README.md`.
 
 ### Đóng góp cụ thể
 
-Đang phân việc; sẽ ghi số lượt sinh / giữ / loại, lý do loại, giới hạn còn thiếu; nếu dùng AI coding assistant thì ghi một dòng ở đây và trong README.
+Xây dựng pipeline sinh → chấm → lọc qua LLM API (`gemini`, `groq`, `openrouter`, `openai`, `openai-compatible`), script `scripts/summarize_dataset.py` tự động tính lại số liệu, phân loại nhóm lỗi FAIL và hỗ trợ `--reverify` để kiểm chứng lại toàn bộ rollout qua `verifier/verify.py`; viết `README.md` một trang nêu rõ quy trình, số liệu chờ chạy API và các giới hạn còn thiếu. Dùng AI coding assistant (Antigravity) hỗ trợ viết code và tài liệu. Cần chạy `generate_dataset.py` với API key thật và điền số liệu thực tế từ `dataset/stats.json` vào `README.md` trước khi nộp.
 
 ### Bằng chứng
 
-Chưa có — cập nhật đường dẫn file / commit và lệnh chạy lại được trước khi nộp.
+- Files: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `README.md` (và `dataset/` sau khi chạy API)
+- Lệnh kiểm tra: `.venv/bin/python scripts/smoke_verify.py`, `.venv/bin/python scripts/generate_dataset.py --provider gemini --k 5 --dry-run`
+- Lệnh sinh & kiểm chứng dataset: `.venv/bin/python scripts/generate_dataset.py --provider gemini --k 5` rồi `.venv/bin/python scripts/summarize_dataset.py --reverify`

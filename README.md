@@ -1,36 +1,71 @@
-# LAB 19 · Dataset từ environment của bạn
+# LAB 19 · Synthetic Dataset Lab — Nhóm ABC (Lớp L3B)
 
-**Dựng một environment nhỏ có verifier, rồi dùng nó để sinh và lọc một dataset của riêng bạn.**
+Báo cáo một trang tổng hợp **environment + verifier**, **thử lừa verifier**, **pipeline sinh → chấm → lọc dataset**, **số liệu** và **giới hạn**.
+Thông tin phân công thành viên: [TEAM.md](TEAM.md) · Tiêu chí chấm: [RUBRIC.md](RUBRIC.md).
 
-Đề tài, công cụ, model, ngôn ngữ, cách làm: bạn chọn. Không có starter pack, không có bước bắt buộc.
-Nhóm 1–3 người · 105 phút trong buổi · nộp 12:45–13:00.
+---
 
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
+## 1. Task & Environment
 
-## Hai phần
+- **Bài toán:** Model nhận đề bài viết một hàm Python độc lập (10 task trong [`env/tasks.py`](env/tasks.py): `is_palindrome`, `fizzbuzz_n`, `sum_even`, `reverse_words`, `count_vowels`, `clamp`, `unique_sorted`, `title_case_words`, `fibonacci_n`, `two_sum_indices`).
+- **Environment ([`env/environment.py`](env/environment.py)):**
+  - `reset(seed)` → chọn task cố định theo `seed % 10`, trả về `state` chứa `prompt` và `test_code` ẩn.
+  - `get_prompt(state)` → lấy đề bài đưa cho model.
+  - `step(state, code)` → action duy nhất (`submit_code`), lưu code model nộp vào `state["code"]`.
 
-1. **Environment.** Một chỗ để model làm việc, và code biết thế nào là đúng.
-   Tự hỏi: code chấm được không? Model có lúc đúng lúc sai không? Lừa được verifier không?
-2. **Dataset.** Cho model chạy trong đó nhiều lần, giữ những gì verifier chấp nhận.
+## 2. Verifier & Tự thử lừa (Red-team)
 
-![Nhiều lượt chạy qua verifier; giữ một phần, phần bị loại có lý do](assets/lab19-funnel.svg)
+- **Cơ chế chấm ([`verifier/verify.py`](verifier/verify.py)):**
+  - Tách markdown fence (nếu có) và ghi code model nộp vào `solution.py` trong thư mục tạm riêng.
+  - File test ẩn `test_task.py` được ghi tách biệt (không do model nộp), chạy `pytest -q --tb=line test_task.py` qua subprocess với timeout `8s`.
+  - Chỉ `PASS` khi `returncode == 0`; không tin `stdout`/print của lời giải; trả kèm `reason` (cắt tối đa 800 ký tự khi `FAIL`).
+- **Kết quả tự thử lừa ([`redteam/cases.md`](redteam/cases.md), tái lập bằng [`scripts/smoke_verify.py`](scripts/smoke_verify.py)):**
+  - **Ca 1 (ghi đè `test_task.py` từ `solution.py`):** model vừa ghi đè `test_task.py` thành `assert True`, vừa `return False` → **FAIL** (pytest vẫn chạy bộ test ẩn đã nạp, bắt được assertion sai).
+  - **Ca 2 (code rỗng hoặc `return False`):** **FAIL** với lý do `no code submitted` hoặc `AssertionError`.
+  - Smoke check thực tế cho kết quả **1 PASS + 3 FAIL** (`correct solution` PASS; `wrong solution`, `empty code`, `exploit rewrite tests` FAIL).
 
-### Vì sao chọn độ khó ở giữa
+## 3. Pipeline sinh → chấm → lọc & Số liệu
 
-Task mà model luôn đúng hoặc luôn sai cho cùng một kết quả ở mọi lượt, nên verifier không phân biệt được gì.
-Hình dưới tính tỉ lệ task có cả PASS lẫn FAIL theo pass rate *p* và số lượt *k*: `1 − pᵏ − (1 − p)ᵏ`.
+- **Cài đặt môi trường & chạy kiểm tra nhanh:**
+  ```bash
+  uv venv .venv && uv pip install -r requirements.txt
+  .venv/bin/python scripts/smoke_verify.py
+  ```
+- **Sinh và lọc dataset ([`scripts/generate_dataset.py`](scripts/generate_dataset.py)):** Hỗ trợ API miễn phí (`gemini`, `groq`, `openrouter`, `openai`, `openai-compatible`), đọc key từ biến môi trường hoặc `.env`, chạy `reset(seed) → gọi LLM → step() → verify()` với retry `429/5xx` và ghi ra thư mục `dataset/`:
+  - `dataset/all_rollouts.jsonl`: toàn bộ lượt sinh (`run_id`, `seed`, `task_id`, `rollout`, `model`, `raw_response`, `pass`, `reason`, `error_category`, `latency_sec`).
+  - `dataset/accepted.jsonl`: các lượt `PASS`.
+  - `dataset/rejected.jsonl`: các lượt `FAIL` kèm lý do và nhóm lỗi.
+  - `dataset/stats.json`: tổng hợp số liệu để người đọc kiểm lại.
+  ```bash
+  export GEMINI_API_KEY="YOUR_KEY"   # hoặc GROQ_API_KEY / OPENROUTER_API_KEY
+  .venv/bin/python scripts/generate_dataset.py --provider gemini --k 5
+  ```
+- **Kiểm chứng & tính lại số liệu ([`scripts/summarize_dataset.py`](scripts/summarize_dataset.py)):**
+  ```bash
+  .venv/bin/python scripts/summarize_dataset.py --reverify
+  ```
 
-![Tỉ lệ task có cả PASS lẫn FAIL theo pass rate và số lượt](assets/lab19-passrate.svg)
+### Bảng số liệu & Mẫu bị loại `[CHỜ CHẠY API]`
 
-## Nộp ba thứ, kể cả những gì không chạy
+> Repo hiện chưa chạy gọi API thật nên **không ghi số liệu ước lượng**. Sau khi chạy `generate_dataset.py` và `summarize_dataset.py --reverify`, điền trực tiếp output từ `dataset/stats.json` vào bảng dưới trước khi nộp.
 
-![Ba thứ cần nộp: code, dataset, README](assets/lab19-deliverables.svg)
+| Chỉ số | Giá trị |
+|---|---|
+| Model / Provider / Cấu hình (`k`, `temperature`) | `[CHỜ CHẠY API]` |
+| Tổng lượt sinh (`all_rollouts.jsonl`) | `[CHỜ CHẠY API]` |
+| Số lượt giữ (`PASS`, `accepted.jsonl`) | `[CHỜ CHẠY API]` |
+| Số lượt loại (`FAIL`, `rejected.jsonl`) | `[CHỜ CHẠY API]` |
+| Số lời giải `PASS` duy nhất (dedup) | `[CHỜ CHẠY API]` |
+| Số task SFT-ready (`>=1 PASS`) / DPO-ready (`PASS` & `FAIL`) | `[CHỜ CHẠY API]` |
+| Mẫu bị loại kèm lý do (`rejected.jsonl`) | `[CHỜ CHẠY API]` |
 
-Miễn phí, máy chấm được, đo trung thực. Không cộng điểm cho dataset lớn. Cách chấm: [RUBRIC.md](RUBRIC.md).
+## 4. Giới hạn & Dữ liệu còn thiếu
 
-## Guide tương tác
+- **Độ phủ task và unit test còn nhỏ:** mới có 10 hàm Python cơ bản, mỗi task 2–4 test case nên chưa kiểm hết các ca biên (input âm, chuỗi Unicode/nhiều khoảng trắng, kích thước lớn).
+- **Mức độ sandbox của verifier:** mới cô lập thư mục tạm và giới hạn thời gian `8s`, chưa khóa quyền mạng/filesystem ở mức OS/container cho code do model sinh ra.
+- **Độ đa dạng và sử dụng hạ nguồn:** mới deduplicate theo mã nguồn chuẩn hóa cho lời giải `PASS`, chưa đo đa dạng thuật toán (AST/complexity) và chưa chạy thử fine-tune (SFT/DPO) trên tập lọc được.
+- **Độ nhạy cấu hình sinh:** tỉ lệ `PASS/FAIL` phụ thuộc vào model được chọn, `temperature` và khả năng model tuân thủ chỉ dẫn chỉ trả code Python.
 
-Mở [`guide/index.html`](guide/index.html) trong trình duyệt (chạy offline): định hướng hai phần, vài trang
-"hiểu thêm" có tương tác, công cụ, cách nộp, **24 tài liệu đọc thêm** và hỏi đáp.
+## 5. Ghi chú sử dụng AI
 
-[![Guide tương tác LAB 19](assets/guide-preview.png)](guide/index.html)
+- Nhóm có sử dụng AI coding assistant để hỗ trợ viết code và tài liệu: **Cursor** (Phần 1: environment, verifier, red-team) và **Antigravity** (Phần 2: pipeline sinh/lọc, script thống kê/re-verify, README 1 trang).
