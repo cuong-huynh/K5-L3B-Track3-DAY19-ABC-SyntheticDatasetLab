@@ -6,10 +6,10 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 
 ## Thông tin nhóm
 
-- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng):
-- Lớp: `L3A` / `L3B`
-- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được):
-- Task nhóm chọn:
+- Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `ABC`
+- Lớp: `L3B`
+- Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): https://github.com/cuong-huynh/K5-L3B-Track3-DAY19-ABC-SyntheticDatasetLab
+- Task nhóm chọn: Model nhận đề bài nhỏ (viết hàm Python), trả code; verifier chạy unit test (pytest) → PASS/FAIL kèm lý do.
 
 ## Thành viên
 
@@ -23,24 +23,38 @@ Vai do nhóm tự chia theo hai phần của lab:
 
 | STT | Họ và tên | MSSV | Vai |
 | --: | --------- | ---- | --- |
-|   1 |           |      |     |
-|   2 |           |      |     |
+|   1 | Huỳnh Văn Cường | 2A202603866 | Environment + Verifier (task, reset/step, verify, thử lừa) |
+|   2 | Nguyễn Phan Tuấn Đức | 2A202603818 | Dataset + README (sinh, lọc, số liệu, README 1 trang) |
 |   3 |           |      |     |
 
 ## Cá nhân
 
 Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi tiêu đề thành họ tên không dấu và MSSV, ví dụ `## NguyenVanAn-20241234`).
 
-## HoVaTen-MSSV
+## HuynhVanCuong-2A202603866
 
 ### Phần việc phụ trách
 
-Phần 1 (environment, verifier) hay phần 2 (sinh, chấm, lọc), và file nào.
+Phần 1 — environment và verifier (task bank, `reset` / `step` / `verify`, ca thử lừa). File cụ thể sẽ cập nhật khi có code.
 
 ### Đóng góp cụ thể
 
-Task làm gì và verifier kiểm điều kiện nào. Ca đã thử lừa: verifier chấm gì, vá thế nào nếu lách được. Nếu phụ trách dataset: sinh bao nhiêu, giữ bao nhiêu, vì sao loại. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+Đang phân việc; sẽ ghi task verifier kiểm gì, ca thử lừa (kết quả / vá nếu lách được), và nếu dùng AI coding assistant thì ghi một dòng ở đây và trong README.
 
 ### Bằng chứng
 
-Đường dẫn file hoặc mã commit. Một lệnh hoặc một lần chạy người khác tính lại được (số sinh, số giữ, số loại). Phần chưa chạy: ghi đúng tình trạng trong mục này và trong README.
+Chưa có — cập nhật đường dẫn file / commit và lệnh chạy lại được trước khi nộp.
+
+## NguyenPhanTuanDuc-2A202603818
+
+### Phần việc phụ trách
+
+Phần 2 — sinh, chấm, lọc dataset và README một trang. File cụ thể sẽ cập nhật khi có code.
+
+### Đóng góp cụ thể
+
+Đang phân việc; sẽ ghi số lượt sinh / giữ / loại, lý do loại, giới hạn còn thiếu; nếu dùng AI coding assistant thì ghi một dòng ở đây và trong README.
+
+### Bằng chứng
+
+Chưa có — cập nhật đường dẫn file / commit và lệnh chạy lại được trước khi nộp.
