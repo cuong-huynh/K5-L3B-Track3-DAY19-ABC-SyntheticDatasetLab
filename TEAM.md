@@ -35,15 +35,16 @@ Mỗi thành viên tự viết một mục bên dưới (chép mẫu, đổi ti�
 
 ### Phần việc phụ trách
 
-Phần 1 — environment và verifier (task bank, `reset` / `step` / `verify`, ca thử lừa). File cụ thể sẽ cập nhật khi có code.
+Phần 1 — environment và verifier: `env/environment.py`, `env/tasks.py` (10 task), `verifier/verify.py`, `redteam/cases.md`, `scripts/smoke_verify.py`.
 
 ### Đóng góp cụ thể
 
-Đang phân việc; sẽ ghi task verifier kiểm gì, ca thử lừa (kết quả / vá nếu lách được), và nếu dùng AI coding assistant thì ghi một dòng ở đây và trong README.
+Task: model nộp hàm Python; verifier chạy pytest trên file test ẩn (không do model nộp), PASS chỉ khi exit code 0. Đã thử lừa ghi đè `test_task.py` từ trong solution → vẫn FAIL. Dùng AI coding assistant (Cursor) hỗ trợ scaffold.
 
 ### Bằng chứng
 
-Chưa có — cập nhật đường dẫn file / commit và lệnh chạy lại được trước khi nộp.
+- Files: `env/`, `verifier/`, `redteam/cases.md`
+- Lệnh: `pip install -r requirements.txt` rồi `python scripts/smoke_verify.py` (expect: 1 PASS + 3 FAIL)
 
 ## NguyenPhanTuanDuc-2A202603818
 
