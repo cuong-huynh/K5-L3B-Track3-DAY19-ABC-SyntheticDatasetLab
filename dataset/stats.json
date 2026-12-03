@@ -1,54 +1,56 @@
 {
   "providers": [
-    "gemini"
+    "gemini",
+    "manual"
   ],
   "models": [
-    "gemini-3.5-flash-lite"
+    "gemini-3.5-flash-lite",
+    "wrong_attempt_seed"
   ],
-  "total_rollouts": 30,
+  "total_rollouts": 38,
   "total_pass": 29,
-  "total_fail": 1,
-  "overall_pass_rate": 0.9667,
+  "total_fail": 9,
+  "overall_pass_rate": 0.7632,
   "unique_pass_solutions": 13,
   "tasks_evaluated": 10,
   "tasks_sft_ready": 10,
-  "tasks_dpo_ready": 1,
-  "tasks_all_pass": 9,
+  "tasks_dpo_ready": 8,
+  "tasks_all_pass": 2,
   "tasks_all_fail": 0,
   "task_breakdown": [
     {
       "task_id": "is_palindrome",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 5,
+      "pass_rate": 0.6,
       "unique_pass_count": 1
     },
     {
       "task_id": "fizzbuzz_n",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 4,
+      "pass_rate": 0.75,
       "unique_pass_count": 1
     },
     {
       "task_id": "sum_even",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 4,
+      "pass_rate": 0.75,
       "unique_pass_count": 1
     },
     {
       "task_id": "reverse_words",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 4,
+      "pass_rate": 0.75,
       "unique_pass_count": 2
     },
     {
       "task_id": "count_vowels",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 4,
+      "pass_rate": 0.75,
       "unique_pass_count": 1
     },
     {
@@ -75,25 +77,25 @@
     {
       "task_id": "fibonacci_n",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 4,
+      "pass_rate": 0.75,
       "unique_pass_count": 2
     },
     {
       "task_id": "two_sum_indices",
       "pass_count": 3,
-      "total_count": 3,
-      "pass_rate": 1.0,
+      "total_count": 4,
+      "pass_rate": 0.75,
       "unique_pass_count": 2
     }
   ],
   "failure_categories": {
     "api_error": 1,
-    "empty_output": 0,
+    "empty_output": 1,
     "timeout": 0,
     "syntax_or_format_error": 0,
     "import_or_name_error": 0,
-    "assertion_failure": 0,
+    "assertion_failure": 7,
     "runtime_error": 0,
     "other": 0
   },
@@ -103,18 +105,42 @@
       "task_id": "clamp",
       "error_category": "api_error",
       "reason": "api_error: HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https:..."
+    },
+    {
+      "run_id": "is_palindrome_s0_r90",
+      "task_id": "is_palindrome",
+      "error_category": "assertion_failure",
+      "reason": "FFF.                                                                     [100%] ================================== FAILURES =================================== C:\\Users\\huynh\\AppData\\Local\\Temp\\lab..."
+    },
+    {
+      "run_id": "fizzbuzz_n_s1_r90",
+      "task_id": "fizzbuzz_n",
+      "error_category": "assertion_failure",
+      "reason": "F                                                                        [100%] ================================== FAILURES =================================== C:\\Users\\huynh\\AppData\\Local\\Temp\\lab..."
+    },
+    {
+      "run_id": "sum_even_s2_r90",
+      "task_id": "sum_even",
+      "error_category": "assertion_failure",
+      "reason": "FF.                                                                      [100%] ================================== FAILURES =================================== C:\\Users\\huynh\\AppData\\Local\\Temp\\lab..."
+    },
+    {
+      "run_id": "reverse_words_s3_r90",
+      "task_id": "reverse_words",
+      "error_category": "assertion_failure",
+      "reason": "FF.                                                                      [100%] ================================== FAILURES =================================== C:\\Users\\huynh\\AppData\\Local\\Temp\\lab..."
     }
   ],
   "split_consistency": {
     "checked": true,
     "consistent": true,
     "accepted_count": 29,
-    "rejected_count": 1,
+    "rejected_count": 9,
     "details": "ok"
   },
   "reverify": {
     "reverified": true,
-    "checked_count": 30,
+    "checked_count": 38,
     "mismatch_count": 0,
     "mismatches": []
   }

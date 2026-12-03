@@ -54,10 +54,10 @@ Phần 2 — sinh, chấm, lọc dataset và README một trang: `scripts/genera
 
 ### Đóng góp cụ thể
 
-Xây dựng pipeline sinh → chấm → lọc qua LLM API (`gemini`, `groq`, `openrouter`, `openai`, `openai-compatible`), script `scripts/summarize_dataset.py` tự động tính lại số liệu / `--reverify`; viết `README.md` một trang. Đã chạy thật: `gemini-3.5-flash-lite`, `k=3`, 10 task → 30 lượt (29 PASS / 1 FAIL quota). Dùng AI coding assistant (Antigravity) hỗ trợ viết code và tài liệu; Cursor hỗ trợ chạy API và điền số liệu nộp.
+Xây dựng pipeline sinh → chấm → lọc qua LLM API (`gemini`, `groq`, `openrouter`, `openai`, `openai-compatible`), script `scripts/summarize_dataset.py` tự động tính lại số liệu / `--reverify`; viết `README.md` một trang. Đã chạy thật: `gemini-3.5-flash-lite`, `k=3` → 30 lượt API; bổ sung 8 mẫu FAIL thủ công qua verifier (`scripts/add_fail_samples.py`) → tổng **38** lượt (29 PASS / 9 FAIL). Dùng AI coding assistant (Antigravity) hỗ trợ viết code và tài liệu; Cursor hỗ trợ chạy API, thêm mẫu FAIL và điền số liệu nộp.
 
 ### Bằng chứng
 
-- Files: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `dataset/all_rollouts.jsonl`, `dataset/accepted.jsonl`, `dataset/rejected.jsonl`, `dataset/stats.json`, `README.md`
+- Files: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `scripts/add_fail_samples.py`, `dataset/all_rollouts.jsonl`, `dataset/accepted.jsonl`, `dataset/rejected.jsonl`, `dataset/stats.json`, `README.md`
 - Lệnh kiểm tra: `python scripts/smoke_verify.py`
-- Lệnh sinh & kiểm chứng: `python scripts/generate_dataset.py --provider gemini --model gemini-3.5-flash-lite --k 3 --temperature 0.8` rồi `python scripts/summarize_dataset.py --reverify` (checked=30, mismatches=0)
+- Lệnh sinh & kiểm chứng: `python scripts/generate_dataset.py --provider gemini --model gemini-3.5-flash-lite --k 3 --temperature 0.8` · `python scripts/add_fail_samples.py` · `python scripts/summarize_dataset.py --reverify` (checked=38, mismatches=0)

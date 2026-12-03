@@ -44,25 +44,25 @@ Thông tin phân công thành viên: [TEAM.md](TEAM.md) · Tiêu chí chấm: [R
   ```bash
   python scripts/summarize_dataset.py --reverify
   ```
-  Lần chạy nộp: `reverify` checked=30, mismatches=0 (khớp `dataset/stats.json`).
+  Lần chạy nộp: `reverify` checked=38, mismatches=0 (khớp `dataset/stats.json`).
 
 ### Bảng số liệu & Mẫu bị loại
 
-> Số lấy từ [`dataset/stats.json`](dataset/stats.json) sau `generate_dataset.py` + `summarize_dataset.py --reverify` (không ước lượng).
+> Số lấy từ [`dataset/stats.json`](dataset/stats.json) sau `generate_dataset.py` + bổ sung mẫu FAIL thủ công qua verifier (`scripts/add_fail_samples.py`) + `summarize_dataset.py --reverify` (không ước lượng).
 
 | Chỉ số | Giá trị |
 |---|---|
-| Model / Provider / Cấu hình (`k`, `temperature`) | `gemini` / `gemini-3.5-flash-lite` · `k=3` · `temperature=0.8` · 10 task |
-| Tổng lượt sinh (`all_rollouts.jsonl`) | **30** |
-| Số lượt giữ (`PASS`, `accepted.jsonl`) | **29** (96.7%) |
-| Số lượt loại (`FAIL`, `rejected.jsonl`) | **1** |
+| Model / Provider / Cấu hình (`k`, `temperature`) | Gemini: `gemini-3.5-flash-lite`, `k=3`, `temperature=0.8` (30 lượt) · thêm 8 lượt `manual` / `wrong_attempt_seed` (code sai/rỗng chạy qua verifier thật) |
+| Tổng lượt sinh (`all_rollouts.jsonl`) | **38** |
+| Số lượt giữ (`PASS`, `accepted.jsonl`) | **29** (76.3%) |
+| Số lượt loại (`FAIL`, `rejected.jsonl`) | **9** |
 | Số lời giải `PASS` duy nhất (dedup) | **13** |
-| Số task SFT-ready (`>=1 PASS`) / DPO-ready (`PASS` & `FAIL`) | **10** / **1** |
-| Mẫu bị loại kèm lý do (`rejected.jsonl`) | `clamp_s5_r1` (`clamp`, `api_error`): HTTP 429 quota khi gọi API — không có code nộp → verifier không chạy được lượt này |
+| Số task SFT-ready (`>=1 PASS`) / DPO-ready (`PASS` & `FAIL`) | **10** / **8** |
+| Mẫu bị loại kèm lý do (`rejected.jsonl`) | (1) `clamp_s5_r1` — `api_error` HTTP 429 quota · (2) `is_palindrome_s0_r90` — `assertion_failure` (`return False`) · (3) `fizzbuzz_n_s1_r90` — `assertion_failure` (chỉ `str(i)`, bỏ Fizz/Buzz) · (4) `is_palindrome_s0_r91` — `empty_output` (code rỗng) · thêm 5 assertion_failure trên `sum_even`, `reverse_words`, `count_vowels`, `fibonacci_n`, `two_sum_indices` |
 
 ## 4. Giới hạn & Dữ liệu còn thiếu
 
-- **Pass rate quá cao trên task hiện tại:** `gemini-3.5-flash-lite` gần như luôn đúng (9/10 task toàn PASS); tín hiệu FAIL từ model sai gần như không có — lượt FAIL duy nhất là lỗi quota API, không phải assertion sai. Cần model yếu hơn hoặc task khó hơn nếu muốn dataset DPO/RL hữu ích hơn.
+- **Gemini gần như luôn PASS trên task hiện tại:** 29/30 lượt API đúng; các mẫu assertion_failure chủ yếu đến từ seed thủ công (`wrong_attempt_seed`) để có tín hiệu FAIL/DPO. Cần model yếu hơn hoặc task khó hơn nếu muốn FAIL tự nhiên từ LLM.
 - **Độ phủ task và unit test còn nhỏ:** mới có 10 hàm Python cơ bản, mỗi task 2–4 test case nên chưa kiểm hết các ca biên (input âm, chuỗi Unicode/nhiều khoảng trắng, kích thước lớn).
 - **Mức độ sandbox của verifier:** mới cô lập thư mục tạm và giới hạn thời gian `8s`, chưa khóa quyền mạng/filesystem ở mức OS/container cho code do model sinh ra.
 - **Độ đa dạng và sử dụng hạ nguồn:** mới deduplicate theo mã nguồn chuẩn hóa cho lời giải `PASS`, chưa đo đa dạng thuật toán (AST/complexity) và chưa chạy thử fine-tune (SFT/DPO) trên tập lọc được.
