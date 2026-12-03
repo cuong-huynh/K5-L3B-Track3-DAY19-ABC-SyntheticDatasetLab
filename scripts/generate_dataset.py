@@ -30,7 +30,7 @@ SYSTEM_PROMPT = (
 PROVIDER_CONFIGS: dict[str, dict[str, str | None]] = {
     "gemini": {
         "env_var": "GEMINI_API_KEY",
-        "default_model": "gemini-2.5-flash",
+        "default_model": "gemini-3.5-flash-lite",
         "base_url": None,
     },
     "groq": {

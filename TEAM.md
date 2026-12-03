@@ -50,14 +50,14 @@ Task: model nộp hàm Python; verifier chạy pytest trên file test ẩn (khô
 
 ### Phần việc phụ trách
 
-Phần 2 — sinh, chấm, lọc dataset và README một trang: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `dataset/` (sẽ tạo sau khi chạy API thật), và `README.md`.
+Phần 2 — sinh, chấm, lọc dataset và README một trang: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `dataset/`, và `README.md`.
 
 ### Đóng góp cụ thể
 
-Xây dựng pipeline sinh → chấm → lọc qua LLM API (`gemini`, `groq`, `openrouter`, `openai`, `openai-compatible`), script `scripts/summarize_dataset.py` tự động tính lại số liệu, phân loại nhóm lỗi FAIL và hỗ trợ `--reverify` để kiểm chứng lại toàn bộ rollout qua `verifier/verify.py`; viết `README.md` một trang nêu rõ quy trình, số liệu chờ chạy API và các giới hạn còn thiếu. Dùng AI coding assistant (Antigravity) hỗ trợ viết code và tài liệu. Cần chạy `generate_dataset.py` với API key thật và điền số liệu thực tế từ `dataset/stats.json` vào `README.md` trước khi nộp.
+Xây dựng pipeline sinh → chấm → lọc qua LLM API (`gemini`, `groq`, `openrouter`, `openai`, `openai-compatible`), script `scripts/summarize_dataset.py` tự động tính lại số liệu / `--reverify`; viết `README.md` một trang. Đã chạy thật: `gemini-3.5-flash-lite`, `k=3`, 10 task → 30 lượt (29 PASS / 1 FAIL quota). Dùng AI coding assistant (Antigravity) hỗ trợ viết code và tài liệu; Cursor hỗ trợ chạy API và điền số liệu nộp.
 
 ### Bằng chứng
 
-- Files: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `README.md` (và `dataset/` sau khi chạy API)
-- Lệnh kiểm tra: `.venv/bin/python scripts/smoke_verify.py`, `.venv/bin/python scripts/generate_dataset.py --provider gemini --k 5 --dry-run`
-- Lệnh sinh & kiểm chứng dataset: `.venv/bin/python scripts/generate_dataset.py --provider gemini --k 5` rồi `.venv/bin/python scripts/summarize_dataset.py --reverify`
+- Files: `scripts/generate_dataset.py`, `scripts/summarize_dataset.py`, `dataset/all_rollouts.jsonl`, `dataset/accepted.jsonl`, `dataset/rejected.jsonl`, `dataset/stats.json`, `README.md`
+- Lệnh kiểm tra: `python scripts/smoke_verify.py`
+- Lệnh sinh & kiểm chứng: `python scripts/generate_dataset.py --provider gemini --model gemini-3.5-flash-lite --k 3 --temperature 0.8` rồi `python scripts/summarize_dataset.py --reverify` (checked=30, mismatches=0)

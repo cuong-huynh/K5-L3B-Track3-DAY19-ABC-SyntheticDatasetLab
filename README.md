@@ -38,29 +38,31 @@ Thông tin phân công thành viên: [TEAM.md](TEAM.md) · Tiêu chí chấm: [R
   - `dataset/stats.json`: tổng hợp số liệu để người đọc kiểm lại.
   ```bash
   export GEMINI_API_KEY="YOUR_KEY"   # hoặc GROQ_API_KEY / OPENROUTER_API_KEY
-  .venv/bin/python scripts/generate_dataset.py --provider gemini --k 5
+  python scripts/generate_dataset.py --provider gemini --model gemini-3.5-flash-lite --k 3 --temperature 0.8
   ```
 - **Kiểm chứng & tính lại số liệu ([`scripts/summarize_dataset.py`](scripts/summarize_dataset.py)):**
   ```bash
-  .venv/bin/python scripts/summarize_dataset.py --reverify
+  python scripts/summarize_dataset.py --reverify
   ```
+  Lần chạy nộp: `reverify` checked=30, mismatches=0 (khớp `dataset/stats.json`).
 
-### Bảng số liệu & Mẫu bị loại `[CHỜ CHẠY API]`
+### Bảng số liệu & Mẫu bị loại
 
-> Repo hiện chưa chạy gọi API thật nên **không ghi số liệu ước lượng**. Sau khi chạy `generate_dataset.py` và `summarize_dataset.py --reverify`, điền trực tiếp output từ `dataset/stats.json` vào bảng dưới trước khi nộp.
+> Số lấy từ [`dataset/stats.json`](dataset/stats.json) sau `generate_dataset.py` + `summarize_dataset.py --reverify` (không ước lượng).
 
 | Chỉ số | Giá trị |
 |---|---|
-| Model / Provider / Cấu hình (`k`, `temperature`) | `[CHỜ CHẠY API]` |
-| Tổng lượt sinh (`all_rollouts.jsonl`) | `[CHỜ CHẠY API]` |
-| Số lượt giữ (`PASS`, `accepted.jsonl`) | `[CHỜ CHẠY API]` |
-| Số lượt loại (`FAIL`, `rejected.jsonl`) | `[CHỜ CHẠY API]` |
-| Số lời giải `PASS` duy nhất (dedup) | `[CHỜ CHẠY API]` |
-| Số task SFT-ready (`>=1 PASS`) / DPO-ready (`PASS` & `FAIL`) | `[CHỜ CHẠY API]` |
-| Mẫu bị loại kèm lý do (`rejected.jsonl`) | `[CHỜ CHẠY API]` |
+| Model / Provider / Cấu hình (`k`, `temperature`) | `gemini` / `gemini-3.5-flash-lite` · `k=3` · `temperature=0.8` · 10 task |
+| Tổng lượt sinh (`all_rollouts.jsonl`) | **30** |
+| Số lượt giữ (`PASS`, `accepted.jsonl`) | **29** (96.7%) |
+| Số lượt loại (`FAIL`, `rejected.jsonl`) | **1** |
+| Số lời giải `PASS` duy nhất (dedup) | **13** |
+| Số task SFT-ready (`>=1 PASS`) / DPO-ready (`PASS` & `FAIL`) | **10** / **1** |
+| Mẫu bị loại kèm lý do (`rejected.jsonl`) | `clamp_s5_r1` (`clamp`, `api_error`): HTTP 429 quota khi gọi API — không có code nộp → verifier không chạy được lượt này |
 
 ## 4. Giới hạn & Dữ liệu còn thiếu
 
+- **Pass rate quá cao trên task hiện tại:** `gemini-3.5-flash-lite` gần như luôn đúng (9/10 task toàn PASS); tín hiệu FAIL từ model sai gần như không có — lượt FAIL duy nhất là lỗi quota API, không phải assertion sai. Cần model yếu hơn hoặc task khó hơn nếu muốn dataset DPO/RL hữu ích hơn.
 - **Độ phủ task và unit test còn nhỏ:** mới có 10 hàm Python cơ bản, mỗi task 2–4 test case nên chưa kiểm hết các ca biên (input âm, chuỗi Unicode/nhiều khoảng trắng, kích thước lớn).
 - **Mức độ sandbox của verifier:** mới cô lập thư mục tạm và giới hạn thời gian `8s`, chưa khóa quyền mạng/filesystem ở mức OS/container cho code do model sinh ra.
 - **Độ đa dạng và sử dụng hạ nguồn:** mới deduplicate theo mã nguồn chuẩn hóa cho lời giải `PASS`, chưa đo đa dạng thuật toán (AST/complexity) và chưa chạy thử fine-tune (SFT/DPO) trên tập lọc được.

@@ -1,0 +1,121 @@
+{
+  "providers": [
+    "gemini"
+  ],
+  "models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "total_rollouts": 30,
+  "total_pass": 29,
+  "total_fail": 1,
+  "overall_pass_rate": 0.9667,
+  "unique_pass_solutions": 13,
+  "tasks_evaluated": 10,
+  "tasks_sft_ready": 10,
+  "tasks_dpo_ready": 1,
+  "tasks_all_pass": 9,
+  "tasks_all_fail": 0,
+  "task_breakdown": [
+    {
+      "task_id": "is_palindrome",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "fizzbuzz_n",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "sum_even",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "reverse_words",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 2
+    },
+    {
+      "task_id": "count_vowels",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "clamp",
+      "pass_count": 2,
+      "total_count": 3,
+      "pass_rate": 0.6667,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "unique_sorted",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "title_case_words",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 1
+    },
+    {
+      "task_id": "fibonacci_n",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 2
+    },
+    {
+      "task_id": "two_sum_indices",
+      "pass_count": 3,
+      "total_count": 3,
+      "pass_rate": 1.0,
+      "unique_pass_count": 2
+    }
+  ],
+  "failure_categories": {
+    "api_error": 1,
+    "empty_output": 0,
+    "timeout": 0,
+    "syntax_or_format_error": 0,
+    "import_or_name_error": 0,
+    "assertion_failure": 0,
+    "runtime_error": 0,
+    "other": 0
+  },
+  "rejected_samples": [
+    {
+      "run_id": "clamp_s5_r1",
+      "task_id": "clamp",
+      "error_category": "api_error",
+      "reason": "api_error: HTTP 429: {   \"error\": {     \"code\": 429,     \"message\": \"You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https:..."
+    }
+  ],
+  "split_consistency": {
+    "checked": true,
+    "consistent": true,
+    "accepted_count": 29,
+    "rejected_count": 1,
+    "details": "ok"
+  },
+  "reverify": {
+    "reverified": true,
+    "checked_count": 30,
+    "mismatch_count": 0,
+    "mismatches": []
+  }
+}
